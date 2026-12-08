@@ -1,4 +1,4 @@
-"""Create reproducible, stratified train/validation/test CSV manifests for NEU-CLS."""
+"""Create exact, reproducible per-class train/validation/test CSV manifests."""
 import csv
 from collections import Counter
 from pathlib import Path
@@ -12,13 +12,13 @@ OUTPUT_DIR = ROOT / "results" / "splits"
 CLASSES = ("Cr", "In", "Pa", "PS", "RS", "Sc")
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff"}
 RANDOM_STATE = 42
-TRAIN_SIZE = 0.70
-VALIDATION_SIZE = 0.15
-TEST_SIZE = 0.15
+TRAIN_PER_CLASS = 210
+VALIDATION_PER_CLASS = 45
+TEST_PER_CLASS = 45
 
 
 def class_from_path(path: Path) -> str | None:
-    # Supports both class subfolders and filenames such as Cr_37.bmp.
+    # Supports class subfolders and filenames such as Cr_37.bmp.
     if path.parent != DATASET_ROOT and path.parent.name in CLASSES:
         return path.parent.name
     prefix = path.stem.split("_", maxsplit=1)[0]
@@ -29,45 +29,45 @@ def main() -> None:
     if not DATASET_ROOT.exists():
         raise FileNotFoundError(f"Dataset folder not found: {DATASET_ROOT}")
 
-    records = []
+    records_by_class = {label: [] for label in CLASSES}
     for path in sorted(DATASET_ROOT.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in EXTENSIONS:
             continue
         label = class_from_path(path)
         if label is None:
             raise ValueError(f"Could not infer class for image: {path}")
-        records.append({
+        records_by_class[label].append({
             "image_path": path.relative_to(ROOT).as_posix(),
             "label": label,
         })
 
-    counts = Counter(record["label"] for record in records)
-    missing = [label for label in CLASSES if counts[label] == 0]
-    if missing:
-        raise ValueError(f"No images found for classes: {missing}")
+    expected = TRAIN_PER_CLASS + VALIDATION_PER_CLASS + TEST_PER_CLASS
+    for label, records in records_by_class.items():
+        if len(records) != expected:
+            raise ValueError(
+                f"Class {label} has {len(records)} images; expected exactly {expected}."
+            )
 
-    train_records, remaining = train_test_split(
-        records,
-        test_size=1.0 - TRAIN_SIZE,
-        random_state=RANDOM_STATE,
-        stratify=[record["label"] for record in records],
-    )
-
-    validation_fraction_of_remaining = VALIDATION_SIZE / (VALIDATION_SIZE + TEST_SIZE)
-    validation_records, test_records = train_test_split(
-        remaining,
-        train_size=validation_fraction_of_remaining,
-        random_state=RANDOM_STATE,
-        stratify=[record["label"] for record in remaining],
-    )
+    splits = {"train": [], "validation": [], "test": []}
+    for class_index, label in enumerate(CLASSES):
+        records = records_by_class[label]
+        train_records, remaining = train_test_split(
+            records,
+            train_size=TRAIN_PER_CLASS,
+            random_state=RANDOM_STATE + class_index,
+            shuffle=True,
+        )
+        validation_records, test_records = train_test_split(
+            remaining,
+            train_size=VALIDATION_PER_CLASS,
+            random_state=RANDOM_STATE + 100 + class_index,
+            shuffle=True,
+        )
+        splits["train"].extend(train_records)
+        splits["validation"].extend(validation_records)
+        splits["test"].extend(test_records)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    splits = {
-        "train": train_records,
-        "validation": validation_records,
-        "test": test_records,
-    }
-
     for split_name, split_records in splits.items():
         output_path = OUTPUT_DIR / f"{split_name}.csv"
         with output_path.open("w", newline="", encoding="utf-8") as file:
@@ -75,19 +75,31 @@ def main() -> None:
             writer.writeheader()
             writer.writerows(sorted(split_records, key=lambda row: row["image_path"]))
 
-    print("\nSTRATIFIED DATA SPLIT")
-    print(f"Random state: {RANDOM_STATE}")
+    print("\nEXACT STRATIFIED DATA SPLIT")
+    print(f"Random state base: {RANDOM_STATE}")
     print("-" * 58)
     print(f"{'Class':<12}{'Train':>10}{'Validation':>14}{'Test':>10}")
     for label in CLASSES:
-        row = [sum(r["label"] == label for r in splits[name])
-               for name in ("train", "validation", "test")]
-        print(f"{label:<12}{row[0]:>10}{row[1]:>14}{row[2]:>10}")
-
+        print(
+            f"{label:<12}"
+            f"{sum(r['label'] == label for r in splits['train']):>10}"
+            f"{sum(r['label'] == label for r in splits['validation']):>14}"
+            f"{sum(r['label'] == label for r in splits['test']):>10}"
+        )
     print("-" * 58)
     for split_name, split_records in splits.items():
         print(f"{split_name.capitalize():<12}{len(split_records):>10}")
-    print(f"\nCSV manifests saved in: {OUTPUT_DIR}")
+
+    all_paths = [
+        record["image_path"]
+        for split_records in splits.values()
+        for record in split_records
+    ]
+    if len(all_paths) != len(set(all_paths)):
+        raise RuntimeError("Data leakage detected: an image appears in multiple splits.")
+
+    print("\nLeakage check: PASS (no image appears in multiple splits)")
+    print(f"CSV manifests saved in: {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":
