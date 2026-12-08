@@ -117,9 +117,9 @@ def main():
         model.fit(x_train, y_train)
         training_time = time.perf_counter() - start
 
-        for split_name, features, labels in (
-            ("validation", x_validation, y_validation),
-            ("test", x_test, y_test),
+        for split_name, features, labels, split_feature_time in (
+            ("validation", x_validation, y_validation, val_feature_time),
+            ("test", x_test, y_test, test_feature_time),
         ):
             start = time.perf_counter()
             predictions = model.predict(features)
@@ -130,10 +130,7 @@ def main():
                 "variant": variant,
                 "split": split_name,
                 **metrics,
-                "feature_extraction_time_seconds": (
-                    train_feature_time if split_name == "validation"
-                    else test_feature_time
-                ),
+                "feature_extraction_time_seconds": split_feature_time,
                 "training_time_seconds": training_time,
                 "prediction_time_seconds": prediction_time,
                 "hog_feature_count": int(x_train.shape[1]),
