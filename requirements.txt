@@ -1,0 +1,9 @@
+numpy
+pandas
+matplotlib
+opencv-python
+scikit-learn
+scikit-image
+pillow
+tqdm
+seaborn
