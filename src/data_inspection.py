@@ -50,7 +50,7 @@ def main():
         counts[class_name] += 1
         dimensions[image.shape] += 1
 
-    print("\\nNEU-CLS DATASET SUMMARY")
+    print("\nNEU-CLS DATASET SUMMARY")
     print("-" * 50)
     for class_name in sorted(KNOWN_CLASSES):
         print(f"{class_name}: {counts[class_name]}")
