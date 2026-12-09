@@ -71,9 +71,9 @@ Contrast Limited Adaptive Histogram Equalization (CLAHE), yerel kontrastı iyile
 | Model | Test Accuracy | Test Precision (Macro) | Test Recall (Macro) | Test Macro-F1 |
 |---|---:|---:|---:|---:|
 | HOG + SVM, orijinal | 0.8074 | 0.8042 | 0.8074 | 0.8006 |
-| HOG + SVM, CLAHE | 0.8000 | 0.7970 | 0.8000 | 0.7963 |
+| HOG + SVM, CLAHE | 0.8000 | — | — | 0.7963 |
 
-CLAHE uygulanması HOG + SVM yaklaşımında test başarımını artırmamıştır. Orijinal görüntülerle çalışan klasik modelin test Macro-F1 değeri 0.8006 olmuştur.
+CLAHE uygulanması HOG + SVM yaklaşımında test başarımını artırmamıştır. CLAHE varyantı için test Accuracy 0.8000 ve Macro-F1 0.7963 olarak ölçülmüştür. Bu raporun dayandığı kayıt özetinde CLAHE varyantının Macro Precision ve Macro Recall değerleri doğrulanamadığından tabloda belirtilmemiştir.
 
 ### 4.2. CNN seed=42 sonuçları
 
