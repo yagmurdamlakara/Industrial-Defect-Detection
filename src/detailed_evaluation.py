@@ -50,10 +50,20 @@ def load_hog_features(records, use_clahe):
 
 
 def write_classification_report(name, y_true, y_pred):
+    # SVM outputs string labels (e.g. "Cr"), while CNN outputs numeric indices.
+    # Normalize both to the same class-name representation before computing metrics.
+    def normalize_label(label):
+        if isinstance(label, (int, np.integer)):
+            return CLASSES[int(label)]
+        return str(label)
+
+    y_true = [normalize_label(label) for label in y_true]
+    y_pred = [normalize_label(label) for label in y_pred]
+
     report = classification_report(
         y_true,
         y_pred,
-        labels=list(range(len(CLASSES))),
+        labels=list(CLASSES),
         target_names=list(CLASSES),
         output_dict=True,
         zero_division=0,
@@ -76,9 +86,7 @@ def write_classification_report(name, y_true, y_pred):
                 "support": row["support"],
             })
 
-    matrix = confusion_matrix(
-        y_true, y_pred, labels=list(range(len(CLASSES)))
-    )
+    matrix = confusion_matrix(y_true, y_pred, labels=list(CLASSES))
     matrix_path = RESULT_DIR / f"confusion_matrix_{name}.csv"
     with matrix_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
@@ -86,7 +94,7 @@ def write_classification_report(name, y_true, y_pred):
         for class_name, row in zip(CLASSES, matrix):
             writer.writerow([class_name, *row])
 
-    print(f"\n{name.upper()}")
+    print(f"\\n{name.upper()}")
     print(f"{'Class':<8}{'Precision':>12}{'Recall':>12}{'F1':>12}{'Support':>12}")
     for class_name in CLASSES:
         row = report[class_name]
