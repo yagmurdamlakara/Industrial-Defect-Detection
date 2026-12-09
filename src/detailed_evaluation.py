@@ -118,7 +118,11 @@ def evaluate_svm(test_records, variant, use_clahe):
 
 
 def evaluate_cnn(test_records, variant, use_clahe):
-    checkpoint = MODEL_DIR / f"cnn_{variant}.pt"
+    # cnn_model.py now saves seed=42 checkpoints as cnn_<variant>_seed42.pt;
+    # older runs saved them as cnn_<variant>.pt. Use whichever exists.
+    checkpoint = MODEL_DIR / f"cnn_{variant}_seed42.pt"
+    if not checkpoint.exists():
+        checkpoint = MODEL_DIR / f"cnn_{variant}.pt"
     model = SmallCNN()
     model.load_state_dict(
         torch.load(checkpoint, map_location="cpu", weights_only=True)

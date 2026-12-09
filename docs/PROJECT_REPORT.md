@@ -71,9 +71,9 @@ Contrast Limited Adaptive Histogram Equalization (CLAHE), yerel kontrastı iyile
 | Model | Test Accuracy | Test Precision (Macro) | Test Recall (Macro) | Test Macro-F1 |
 |---|---:|---:|---:|---:|
 | HOG + SVM, orijinal | 0.8074 | 0.8042 | 0.8074 | 0.8006 |
-| HOG + SVM, CLAHE | 0.8000 | — | — | 0.7963 |
+| HOG + SVM, CLAHE | 0.8000 | 0.8029 | 0.8000 | 0.7963 |
 
-CLAHE uygulanması HOG + SVM yaklaşımında test başarımını artırmamıştır. CLAHE varyantı için test Accuracy 0.8000 ve Macro-F1 0.7963 olarak ölçülmüştür. Bu raporun dayandığı kayıt özetinde CLAHE varyantının Macro Precision ve Macro Recall değerleri doğrulanamadığından tabloda belirtilmemiştir.
+CLAHE uygulanması HOG + SVM yaklaşımında test başarımını artırmamıştır. CLAHE varyantı için test Accuracy 0.8000, Macro Precision 0.8029, Macro Recall 0.8000 ve Macro-F1 0.7963 olarak ölçülmüştür (`results/classical/metrics.csv`).
 
 ### 4.2. CNN seed=42 sonuçları
 
@@ -129,6 +129,8 @@ CLAHE'nin etkisi yönteme ve rastgele başlangıca bağlı görünmektedir. HOG 
 - pHash ve SHA-256 kontrolleri tekrar görüntüleri araştırmak için kullanılmıştır; her türlü veri sızıntısını kesin biçimde dışlamaz.
 - Sonuçlar NEU-CLS veri setinin koşullarıyla sınırlıdır; gerçek üretim hattındaki farklı kamera, ışıklandırma, yüzey ve kusur dağılımlarına doğrudan genellenemez.
 - CNN sınıf bazlı sonuçları seed=42 checkpoint'lerinden alınmıştır; beş seed sınıf bazlı ortalamaları hesaplanmamıştır.
+- SVM parametreleri (C=10, gamma=scale) sabit seçilmiştir; doğrulama kümesi üzerinde ayrıca parametre araması yapılmamıştır.
+- CNN eğitiminde veri artırma (döndürme, yansıtma vb.) kullanılmamıştır.
 
 ## 8. Sonuç
 
@@ -137,3 +139,11 @@ Bu projede NEU-CLS veri seti üzerinde HOG + SVM ve CNN tabanlı çelik yüzey k
 ## 9. Yeniden Üretilebilirlik ve Teslim Dosyaları
 
 Kaynak kod ve çalıştırma yönergeleri README dosyasında açıklanmıştır. Sonuç CSV dosyaları, confusion matrix görselleri ve eğitilmiş modeller yerel `results/` klasöründe tutulur. Veri seti boyutu ve dağıtımı nedeniyle ZIP teslim paketine otomatik olarak dahil edilmez. Paketleme için proje kök dizininde `python scripts/package_project.py` komutu kullanılabilir.
+
+## Kaynaklar
+
+1. K. Song ve Y. Yan, "A noise robust method based on completed local binary patterns for hot-rolled steel strip surface defects," *Applied Surface Science*, 285, 858–864, 2013. https://doi.org/10.1016/j.apsusc.2013.09.002
+2. N. Dalal ve B. Triggs, "Histograms of oriented gradients for human detection," *CVPR 2005*, cilt 1, 886–893. https://doi.org/10.1109/CVPR.2005.177
+3. K. Zuiderveld, "Contrast limited adaptive histogram equalization," *Graphics Gems IV*, Academic Press, 474–485, 1994. ISBN 0-12-336156-7.
+4. C. Cortes ve V. Vapnik, "Support-vector networks," *Machine Learning*, 20, 273–297, 1995. https://doi.org/10.1007/BF00994018
+5. NEU surface defect database (NEU-CLS), Northeastern University. https://faculty.neu.edu.cn/songkc/en/zdylm/263265/list/index.htm
