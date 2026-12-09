@@ -7,3 +7,5 @@ scikit-image
 pillow
 tqdm
 seaborn
+torch
+joblib

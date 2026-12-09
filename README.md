@@ -15,6 +15,8 @@ Bu projede NEU Surface Defect Database (NEU-CLS) kullanılarak altı çelik yüz
 - Aynı görüntünün birden fazla bölmede bulunmadığı kontrol edilmiştir.
 - SHA-256 tam eşleşme ve aynı sınıf içinde pHash yakınlık kontrolünde eşleşme adayı bulunmamıştır. Bu kontrol, olası tekrarları azaltmaya yönelik bir kontroldür; her türlü veri sızıntısının matematiksel kanıtı değildir.
 
+Veri seti kaynağı: NEU surface defect database, Northeastern University — https://faculty.neu.edu.cn/songkc/en/zdylm/263265/list/index.htm (sınıflandırma için NEU-CLS sürümü kullanılmıştır).
+
 Veri seti telif/lisans koşulları nedeniyle Git deposuna eklenmez. Görüntüleri yerel ortamda `dataset/NEU-CLS/` altına, sınıf klasörleriyle yerleştirin:
 
 ```
@@ -96,7 +98,7 @@ Ayrıntılı yöntem, deney ve sınırlılıklar için [Proje Raporu](docs/PROJE
 
 ## Sonuç dosyaları
 
-Komutların ürettiği çıktılar `results/` altında tutulur:
+Komutların ürettiği çıktılar `results/` altında tutulur. Bu klasör boyutu nedeniyle Git deposunda yer almaz; tüm sonuç dosyaları ve eğitilmiş modeller ders teslim ZIP paketinde bulunur.
 - `results/splits/`: train/validation/test CSV manifestleri.
 - `results/classical/`: HOG-SVM metrikleri ve confusion matrix görselleri.
 - `results/cnn/`: CNN metrikleri, eğitim geçmişleri, confusion matrix görselleri ve çoklu-seed CSV'leri.
