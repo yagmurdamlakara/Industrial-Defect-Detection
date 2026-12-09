@@ -169,10 +169,10 @@ def predict(model, loader, device):
     return labels_all, predictions_all, elapsed
 
 
-def run_experiment(variant, use_clahe, train_records, validation_records, test_records):
+def run_experiment(variant, use_clahe, train_records, validation_records, test_records, seed=SEED):
     print(f"\n{'=' * 64}\nCNN | {variant.upper()}\n{'=' * 64}")
     device = torch.device("cpu")
-    set_seed(SEED)
+    set_seed(seed)
 
     train_loader = DataLoader(
         NEUDataset(train_records, use_clahe),
@@ -203,7 +203,7 @@ def run_experiment(variant, use_clahe, train_records, validation_records, test_r
     best_epoch = 0
     epochs_without_improvement = 0
     history = []
-    checkpoint_path = MODEL_DIR / f"cnn_{variant}.pt"
+    checkpoint_path = MODEL_DIR / f"cnn_{variant}_seed{seed}.pt"
     training_start = time.perf_counter()
 
     for epoch in range(1, MAX_EPOCHS + 1):
@@ -285,12 +285,12 @@ def run_experiment(variant, use_clahe, train_records, validation_records, test_r
         cmap="Blues",
         colorbar=False,
     )
-    display.ax_.set_title(f"CNN ({variant}) - Test")
+    display.ax_.set_title(f"CNN ({variant}, seed={seed}) - Test")
     display.figure_.tight_layout()
-    display.figure_.savefig(RESULT_DIR / f"confusion_matrix_{variant}.png", dpi=160)
+    display.figure_.savefig(RESULT_DIR / f"confusion_matrix_{variant}_seed{seed}.png", dpi=160)
     plt.close(display.figure_)
 
-    history_path = RESULT_DIR / f"training_history_{variant}.csv"
+    history_path = RESULT_DIR / f"training_history_{variant}_seed{seed}.csv"
     with history_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=list(history[0].keys()))
         writer.writeheader()
@@ -312,7 +312,7 @@ def run_experiment(variant, use_clahe, train_records, validation_records, test_r
         "max_epochs": MAX_EPOCHS,
         "patience": PATIENCE,
         "batch_size": BATCH_SIZE,
-        "seed": SEED,
+        "seed": seed,
     }
 
 
