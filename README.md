@@ -98,7 +98,7 @@ Ayrıntılı yöntem, deney ve sınırlılıklar için [Proje Raporu](docs/PROJE
 
 ## Sonuç dosyaları
 
-Komutların ürettiği çıktılar `results/` altında tutulur. Bu klasör boyutu nedeniyle Git deposunda yer almaz; tüm sonuç dosyaları ve eğitilmiş modeller ders teslim ZIP paketinde bulunur.
+Komutların ürettiği çıktılar `results/` altında tutulur. Bu klasör boyutu nedeniyle Git deposunda yer almaz. Ders teslim ZIP paketinde sonuç CSV dosyaları, grafikler ve veri bölme listeleri bulunur; eğitilmiş model dosyaları (`results/models/`) boyutları nedeniyle pakete eklenmemiştir ve kodlar çalıştırılarak yeniden üretilebilir.
 - `results/splits/`: train/validation/test CSV manifestleri.
 - `results/classical/`: HOG-SVM metrikleri ve confusion matrix görselleri.
 - `results/cnn/`: CNN metrikleri, eğitim geçmişleri, confusion matrix görselleri ve çoklu-seed CSV'leri.
